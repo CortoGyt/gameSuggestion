@@ -1,6 +1,7 @@
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import make_asgi_app
 
 from api.routes import auth, explanations, games, health, preferences, recommendations
 from config.settings import get_settings
@@ -34,6 +35,9 @@ app.include_router(auth.router, prefix="/api/v1", tags=["authentification"])
 app.include_router(preferences.router, prefix="/api/v1", tags=["préférences"])
 app.include_router(explanations.router, prefix="/api/v1", tags=["explications"])
 app.include_router(recommendations.router, prefix="/api/v1", tags=["recommandations"])
+
+# Métriques Prometheus (modèle et processus de l'API), lues par Prometheus sur /metrics
+app.mount("/metrics", make_asgi_app())
 
 if __name__ == "__main__":
     uvicorn.run(app, host=settings.API_HOST, port=settings.API_PORT)

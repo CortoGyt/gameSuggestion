@@ -18,6 +18,9 @@ chromadb>=0.5,<2
 # Suivi des experiences
 mlflow>=3.0,<4
 
+# Monitoring (métriques lues par Prometheus)
+prometheus-client>=0.20,<1
+
 # Interface
 streamlit>=1.35,<2
 

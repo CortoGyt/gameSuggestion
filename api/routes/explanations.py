@@ -1,3 +1,4 @@
+import time
 from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,6 +13,7 @@ from api.security import utilisateur_courant
 from ml.rag import llm_client
 from ml.rag.prompt import construire_prompt
 from ml.vector.chromadb_vector import ChromaStore
+from monitoring.metriques import DUREE_EXPLICATION, EXPLICATIONS_EN_ECHEC
 
 router = APIRouter()
 
@@ -68,8 +70,12 @@ def expliquer_recommandation(
         if morceau["source"] not in sources:
             sources.append(morceau["source"])
 
+    # On chronomètre le modèle ; en cas d'échec, on le compte
+    debut = time.perf_counter()
     try:
         explication = generer(construire_prompt(jeu, preferences, extraits))
     except llm_client.LlmIndisponible:
+        EXPLICATIONS_EN_ECHEC.inc()
         raise HTTPException(status_code=503, detail="Service d'explication indisponible")
+    DUREE_EXPLICATION.observe(time.perf_counter() - debut)
     return {"game_id": game_id, "game_name": ligne.game_name, "explanation": explication, "sources": sources}

@@ -10,6 +10,7 @@ from api.security import utilisateur_courant
 from config.settings import get_settings
 from ml.cold_start import classer_jeux
 from ml.svd.model import SvdModel
+from monitoring.metriques import RECOMMANDATIONS_PAR_SOURCE
 
 router = APIRouter()
 
@@ -129,4 +130,7 @@ def recommandations(
             status_code=503,
             detail="Modèle de recommandation indisponible : lancer python -m ml.svd.train",
         )
+    # On compte la liste servie selon son origine (svd ou preferences)
+    if len(resultat) > 0:
+        RECOMMANDATIONS_PAR_SOURCE.labels(source=resultat[0]["source"]).inc()
     return resultat
