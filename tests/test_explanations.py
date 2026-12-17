@@ -13,7 +13,12 @@ def test_l_explication_est_construite_avec_les_extraits_du_jeu_et_les_gouts_du_j
     client.post("/api/v1/auth/register", json=IDENTIFIANTS)
     jeton = client.post("/api/v1/auth/login", json=IDENTIFIANTS).json()["access_token"]
     entetes = {"Authorization": "Bearer " + jeton}
-    client.put("/api/v1/preferences", json={"styles": ["Platformer"], "difficulty": "moyen"}, headers=entetes)
+    reponse_prefs = client.put(
+        "/api/v1/preferences",
+        json={"styles": ["Platformer"], "difficulty": "moyen", "randomness": "haut"},
+        headers=entetes,
+    )
+    assert reponse_prefs.status_code == 200
 
     prompts_recus = []
 
@@ -32,3 +37,5 @@ def test_l_explication_est_construite_avec_les_extraits_du_jeu_et_les_gouts_du_j
     assert "Celeste" in prompts_recus[0]
     assert "climbing a mountain" in prompts_recus[0]
     assert "Platformer" in prompts_recus[0]
+    # Celeste a peu de hasard, le joueur en veut beaucoup : le prompt doit le dire
+    assert "Part de hasard : ça ne correspond pas" in prompts_recus[0]
