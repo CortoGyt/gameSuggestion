@@ -13,7 +13,7 @@ def test_l_explication_est_construite_avec_les_extraits_du_jeu_et_les_gouts_du_j
     client.post("/api/v1/auth/register", json=IDENTIFIANTS)
     jeton = client.post("/api/v1/auth/login", json=IDENTIFIANTS).json()["access_token"]
     entetes = {"Authorization": "Bearer " + jeton}
-    client.put("/api/v1/preferences", json={"styles": ["Platformer"], "difficulty": "Avancé"}, headers=entetes)
+    client.put("/api/v1/preferences", json={"styles": ["Platformer"], "difficulty": "moyen"}, headers=entetes)
 
     prompts_recus = []
 

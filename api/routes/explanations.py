@@ -45,9 +45,8 @@ def expliquer_recommandation(
 ):
     ligne = db.execute(
         text(
-            "SELECT g.game_name, d.label AS difficulte, r.label AS hasard FROM Games g "
-            "LEFT JOIN EchellesDE d ON d.id = g.difficulty_id "
-            "LEFT JOIN EchellesRG r ON r.id = g.randomness_id WHERE g.id = :id"
+            "SELECT g.game_name, g.difficulty AS difficulte, g.randomness AS hasard "
+            "FROM Games g WHERE g.id = :id"
         ),
         {"id": game_id},
     ).fetchone()
