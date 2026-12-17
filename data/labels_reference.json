@@ -1,26 +1,613 @@
 {
-  "_comment": "Remplis difficulty, execution, randomness et glitchness avec TON avis de speedrunner. Les jeux laissés vides sont ignorés. Les clés qui commencent par _ sont ignorées.",
-  "_difficulty_et_execution": ["facile", "intermediaire", "avance", "difficile", "extreme"],
-  "_randomness_et_glitchness": ["aucun", "bas", "moyen", "haut", "extreme"],
-
-  "Celeste": {"difficulty": "difficile", "execution": "avance","randomness": "aucun", "glitchness": "bas"},
-  "Super Mario 64": {"difficulty": "avance", "execution": "difficile", "randomness": "bas", "glitchness": "haut"},
-  "Hollow Knight": {"difficulty": "avance", "execution": "avance", "randomness": "bas", "glitchness": "moyen"},
-  "Counter-Strike": {"difficulty": "intermediaire", "execution": "intermediaire", "randomness": "moyen", "glitchness": "bas"},
-  "Factorio": {"difficulty": "difficile", "execution": "avance", "randomness": "moyen", "glitchness": "bas"},
-  "Tetris": {"difficulty": "avance", "execution": "extreme", "randomness": "haut", "glitchness": "aucun"},
-  "Spelunky": {"difficulty": "difficile", "execution": "avance", "randomness": "extreme", "glitchness": "moyen"},
-  "Dark Souls": {"difficulty": "avance", "execution": "avance", "randomness": "bas", "glitchness": "haut"},
-  "Getting Over It with Bennett Foddy": {"difficulty": "difficile", "execution": "extreme", "randomness": "aucun", "glitchness": "moyen"},
-  "Pokémon Red": {"difficulty": "avance", "execution": "difficile", "randomness": "haut", "glitchness": "extreme"},
-  "Super Mario Bros.": {"difficulty": "difficile", "execution": "extreme", "randomness": "bas", "glitchness": "moyen"},
-  "Super Metroid": {"difficulty": "difficile", "execution": "difficile", "randomness": "bas", "glitchness": "moyen"},
-  "The Legend of Zelda: Ocarina of Time": {"difficulty": "difficile", "execution": "difficile", "randomness": "bas", "glitchness": "extreme"},
-  "Hades": {"difficulty": "avance", "execution": "avance", "randomness": "haut", "glitchness": "bas"},
-  "Minecraft": {"difficulty": "avance", "execution": "avance", "randomness": "extreme", "glitchness": "bas"},
-  "Portal": {"difficulty": "difficile", "execution": "extreme", "randomness": "aucun", "glitchness": "extreme"},
-  "Doom": {"difficulty": "avance", "execution": "difficile", "randomness": "moyen", "glitchness": "moyen"},
-  "Stardew Valley": {"difficulty": "intermediaire", "execution": "intermediaire", "randomness": "moyen", "glitchness": "bas"},
-  "Mega Man 2": {"difficulty": "intermediaire", "execution": "avance", "randomness": "bas", "glitchness": "moyen"},
-  "Elden Ring": {"difficulty": "avance", "execution": "avance", "randomness": "bas", "glitchness": "extreme"}
+  "_comment": "Remplis difficulty, execution, randomness et glitchness avec mon avis de speedrunner. Les jeux laissés vides sont ignorés. Les clés qui commencent par _ sont ignorées.",
+  "_difficulty_et_execution": [
+    "bas",
+    "moyen",
+    "haut"
+  ],
+  "_randomness_et_glitchness": [
+    "bas",
+    "moyen",
+    "haut"
+  ],
+  "Celeste": {
+    "difficulty": "haut",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Super Mario 64": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Hollow Knight": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Counter-Strike": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "Factorio": {
+    "difficulty": "haut",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "Tetris": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "haut",
+    "glitchness": "bas"
+  },
+  "Spelunky": {
+    "difficulty": "haut",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "Dark Souls": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Getting Over It with Bennett Foddy": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Pokémon Red": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "haut",
+    "glitchness": "haut"
+  },
+  "Super Mario Bros.": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Super Metroid": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "The Legend of Zelda: Ocarina of Time": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Hades": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "bas"
+  },
+  "Minecraft": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "bas"
+  },
+  "Portal": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Doom": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "moyen",
+    "glitchness": "moyen"
+  },
+  "Stardew Valley": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "Mega Man 2": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Elden Ring": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Super Mario Bros. 2": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "moyen"
+  },
+  "Super Mario Bros. 3": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Super Mario World": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Super Mario Sunshine": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Super Mario Galaxy": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Super Mario Odyssey": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Donkey Kong Country": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Donkey Kong 64": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Sonic the Hedgehog": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Sonic the Hedgehog 2": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Mega Man X": {
+    "difficulty": "bas",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Castlevania: Symphony of the Night": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Metroid Prime": {
+    "difficulty": "moyen",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Super Meat Boy": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Ori and the Blind Forest": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Cuphead": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "Shovel Knight": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Ghosts 'n Goblins": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Contra": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Battletoads": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Crash Bandicoot": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Spyro the Dragon": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Banjo-Kazooie": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "A Hat in Time": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Jump King": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "N++": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Dustforce": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Spelunky 2": {
+    "difficulty": "haut",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "VVVVVV": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Braid": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Limbo": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Inside": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "The Legend of Zelda": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "moyen"
+  },
+  "The Legend of Zelda: A Link to the Past": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "The Legend of Zelda: Majora's Mask": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "The Legend of Zelda: The Wind Waker": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "The Legend of Zelda: Breath of the Wild": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Dark Souls III": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Demon's Souls": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Bloodborne": {
+    "difficulty": "haut",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Sekiro: Shadows Die Twice": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Final Fantasy VI": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Final Fantasy VII": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "Final Fantasy X": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "Chrono Trigger": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Pokémon Yellow": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "haut"
+  },
+  "Pokémon Crystal": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "haut"
+  },
+  "Pokémon Emerald": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "EarthBound": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Undertale": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "Persona 5": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "The Witcher 3: Wild Hunt": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "The Elder Scrolls V: Skyrim": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Fallout 3": {
+    "difficulty": "bas",
+    "execution": "moyen",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Diablo II": {
+    "difficulty": "moyen",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "Baldur's Gate 3": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Disco Elysium": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "bas"
+  },
+  "Half-Life": {
+    "difficulty": "moyen",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Half-Life 2": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Portal 2": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Quake": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Halo 3": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "GoldenEye 007": {
+    "difficulty": "haut",
+    "execution": "moyen",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Hotline Miami": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Terraria": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "bas"
+  },
+  "Slay the Spire": {
+    "difficulty": "moyen",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "bas"
+  },
+  "Dr. Mario": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "bas"
+  },
+  "Mario Kart 64": {
+    "difficulty": "moyen",
+    "execution": "haut",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Resident Evil": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Resident Evil 4": {
+    "difficulty": "moyen",
+    "execution": "bas",
+    "randomness": "moyen",
+    "glitchness": "haut"
+  },
+  "Metal Gear Solid": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Untitled Goose Game": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "Firewatch": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "The Stanley Parable": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "moyen"
+  },
+  "Myst": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "Outer Wilds": {
+    "difficulty": "bas",
+    "execution": "bas",
+    "randomness": "bas",
+    "glitchness": "haut"
+  },
+  "The Binding of Isaac: Rebirth": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "moyen"
+  },
+  "Risk of Rain 2": {
+    "difficulty": "moyen",
+    "execution": "moyen",
+    "randomness": "haut",
+    "glitchness": "haut"
+  },
+  "Ikaruga": {
+    "difficulty": "haut",
+    "execution": "haut",
+    "randomness": "bas",
+    "glitchness": "bas"
+  },
+  "FTL: Faster Than Light": {
+    "difficulty": "moyen",
+    "execution": "bas",
+    "randomness": "haut",
+    "glitchness": "bas"
+  }
 }
