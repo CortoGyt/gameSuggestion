@@ -45,6 +45,15 @@ def row_to_game(row, styles):
     )
 
 
+@router.get("/styles", response_model=list[str])
+def list_styles(db: Session = Depends(get_db)):
+    # Noms de tous les styles, triés : sert aux listes de choix du front
+    noms = []
+    for row in db.execute(text("SELECT style_name FROM Styles ORDER BY style_name")):
+        noms.append(row.style_name)
+    return noms
+
+
 @router.get("/games", response_model=GameListOut)
 def list_games(
     limit: int = Query(20, ge=1, le=100),

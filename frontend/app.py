@@ -9,6 +9,26 @@ PAGE_SIZE = 20
 
 st.set_page_config(page_title="Game Suggestion", layout="wide")
 
+# Le premier appel d'explication charge le modèle : environ 1 minute sur le portable
+TIMEOUT_EXPLICATION = 130
+
+# Mémoire de la session : le jeton JWT et le pseudo restent tant que l'onglet est ouvert
+if "jeton" not in st.session_state:
+    st.session_state["jeton"] = None
+    st.session_state["pseudo"] = None
+    st.session_state["message"] = None
+
+# Les critères de la page Mon compte : (libellé affiché, nom du champ dans l'API, valeurs possibles)
+CRITERES = [
+    ("Difficulté", "difficulty", ["bas", "moyen", "haut"]),
+    ("Exécution", "execution", ["bas", "moyen", "haut"]),
+    ("Part de hasard", "randomness", ["bas", "moyen", "haut"]),
+    ("Glitchs", "glitchness", ["bas", "moyen", "haut"]),
+    ("Durée", "duration", ["court", "moyen", "long"]),
+    ("Dimension", "dimension", ["2D", "2.5D", "3D"]),
+]
+PAS_DE_PREFERENCE = "Pas de préférence"
+
 
 @st.cache_data(ttl=60)
 def fetch_games(q, page):
@@ -64,14 +84,227 @@ def page_catalogue():
     st.dataframe(games_to_rows(data["items"]), hide_index=True)
 
 
+def page_connexion():
+    st.subheader("Connexion")
+
+    # Message laissé par une autre page (par exemple : session expirée)
+    if st.session_state["message"] is not None:
+        st.warning(st.session_state["message"])
+        st.session_state["message"] = None
+
+    onglet_connexion, onglet_inscription = st.tabs(["Se connecter", "Créer un compte"])
+
+    with onglet_connexion:
+        with st.form("formulaire_connexion"):
+            pseudo = st.text_input("Pseudo")
+            mot_de_passe = st.text_input("Mot de passe", type="password")
+            envoye = st.form_submit_button("Se connecter")
+        if envoye:
+            try:
+                reponse = requests.post(
+                    API_BASE_URL + "/auth/login",
+                    json={"user_name": pseudo, "password": mot_de_passe},
+                    timeout=5,
+                )
+            except requests.RequestException:
+                st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+                return
+            if reponse.status_code == 200:
+                st.session_state["jeton"] = reponse.json()["access_token"]
+                st.session_state["pseudo"] = pseudo
+                st.rerun()
+            else:
+                st.error("Pseudo ou mot de passe incorrect.")
+
+    with onglet_inscription:
+        with st.form("formulaire_inscription"):
+            nouveau_pseudo = st.text_input("Pseudo (3 caractères minimum)")
+            nouveau_mot_de_passe = st.text_input("Mot de passe (8 caractères minimum)", type="password")
+            cree = st.form_submit_button("Créer mon compte")
+        if cree:
+            try:
+                reponse = requests.post(
+                    API_BASE_URL + "/auth/register",
+                    json={"user_name": nouveau_pseudo, "password": nouveau_mot_de_passe},
+                    timeout=5,
+                )
+            except requests.RequestException:
+                st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+                return
+            if reponse.status_code == 201:
+                st.success("Compte créé. Tu peux te connecter dans l'onglet « Se connecter ».")
+            elif reponse.status_code == 422:
+                st.error("Pseudo ou mot de passe trop court.")
+            else:
+                st.error("Inscription refusée (code " + str(reponse.status_code) + "). Ce pseudo est peut-être déjà pris.")
+
+
+def page_recommandations():
+    st.subheader("Mes recommandations")
+
+    entetes = {"Authorization": "Bearer " + st.session_state["jeton"]}
+
+    try:
+        reponse = requests.get(API_BASE_URL + "/recommendations", headers=entetes, timeout=10)
+    except requests.RequestException:
+        st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+        return
+
+    # 401 : le jeton a expiré, on oublie la session
+    if reponse.status_code == 401:
+        st.session_state["jeton"] = None
+        st.session_state["pseudo"] = None
+        st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
+        st.rerun()
+    if reponse.status_code != 200:
+        st.error("Impossible de charger les recommandations (code " + str(reponse.status_code) + ").")
+        return
+
+    recommandations = reponse.json()
+    if len(recommandations) == 0:
+        st.info("Aucune recommandation pour l'instant : renseigne d'abord tes goûts.")
+        return
+
+    # Tableau des jeux recommandés
+    lignes = []
+    noms = []
+    for reco in recommandations:
+        if reco["source"] == "svd":
+            origine = "d'après tes notes"
+        else:
+            origine = "d'après tes goûts"
+        lignes.append(
+            {
+                "Jeu": reco["game_name"],
+                "Note prédite (sur 5)": round(reco["predicted_rating"], 1),
+                "Calculée": origine,
+            }
+        )
+        noms.append(reco["game_name"])
+    st.dataframe(lignes, hide_index=True)
+
+    # Explication d'un jeu choisi
+    nom_choisi = st.selectbox("Choisis un jeu pour savoir pourquoi il t'est recommandé", noms)
+    if st.button("Pourquoi ce jeu ?"):
+        id_choisi = None
+        for reco in recommandations:
+            if reco["game_name"] == nom_choisi:
+                id_choisi = reco["game_id"]
+
+        with st.spinner("Le modèle rédige l'explication... (jusqu'à une minute au premier appel)"):
+            try:
+                reponse = requests.get(
+                    API_BASE_URL + "/recommendations/" + str(id_choisi) + "/explanation",
+                    headers=entetes,
+                    timeout=TIMEOUT_EXPLICATION,
+                )
+            except requests.RequestException:
+                st.error("L'explication a pris trop de temps, ou l'API ne répond plus.")
+                return
+
+        if reponse.status_code == 503:
+            st.error("Le service d'explication est indisponible (Ollama ne répond pas). Réessaie dans un instant.")
+        elif reponse.status_code != 200:
+            st.error("Impossible d'obtenir l'explication (code " + str(reponse.status_code) + ").")
+        else:
+            st.markdown("**" + nom_choisi + "**")
+            st.write(reponse.json()["explanation"])
+
+
+def page_compte():
+    st.subheader("Mon compte")
+    st.caption("On ne garde que ton pseudo et tes goûts : pas d'e-mail ni d'autre donnée personnelle.")
+
+    entetes = {"Authorization": "Bearer " + st.session_state["jeton"]}
+
+    # On lit les préférences actuelles et la liste des styles
+    try:
+        reponse_prefs = requests.get(API_BASE_URL + "/preferences", headers=entetes, timeout=5)
+        reponse_styles = requests.get(API_BASE_URL + "/styles", timeout=5)
+    except requests.RequestException:
+        st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+        return
+
+    if reponse_prefs.status_code == 401:
+        st.session_state["jeton"] = None
+        st.session_state["pseudo"] = None
+        st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
+        st.rerun()
+    if reponse_prefs.status_code == 200:
+        preferences = reponse_prefs.json()
+    elif reponse_prefs.status_code == 404:
+        preferences = {}
+    else:
+        st.error("Impossible de lire tes préférences (code " + str(reponse_prefs.status_code) + ").")
+        return
+    if reponse_styles.status_code != 200:
+        st.error("Impossible de lire la liste des styles (code " + str(reponse_styles.status_code) + ").")
+        return
+    tous_les_styles = reponse_styles.json()
+
+    # Styles déjà choisis (on garde seulement ceux qui existent encore)
+    styles_actuels = []
+    for style in preferences.get("styles", []):
+        if style in tous_les_styles:
+            styles_actuels.append(style)
+
+    with st.form("formulaire_preferences"):
+        styles_choisis = st.multiselect("Styles que tu aimes", tous_les_styles, default=styles_actuels)
+
+        # Une liste de choix par critère ; la première option veut dire « pas de préférence »
+        choix = {}
+        for libelle, champ, valeurs in CRITERES:
+            options = [PAS_DE_PREFERENCE]
+            for valeur in valeurs:
+                options.append(valeur)
+            position = 0
+            valeur_actuelle = preferences.get(champ)
+            if valeur_actuelle in valeurs:
+                position = valeurs.index(valeur_actuelle) + 1
+            choix[champ] = st.selectbox(libelle, options, index=position)
+
+        envoye = st.form_submit_button("Enregistrer mes préférences")
+
+    if envoye:
+        donnees = {"styles": styles_choisis}
+        for libelle, champ, valeurs in CRITERES:
+            if choix[champ] == PAS_DE_PREFERENCE:
+                donnees[champ] = None
+            else:
+                donnees[champ] = choix[champ]
+        try:
+            reponse = requests.put(API_BASE_URL + "/preferences", json=donnees, headers=entetes, timeout=5)
+        except requests.RequestException:
+            st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+            return
+        if reponse.status_code == 200:
+            st.success("Préférences enregistrées. Tes recommandations en tiennent compte.")
+        else:
+            st.error("Enregistrement refusé (code " + str(reponse.status_code) + ").")
+
+
 st.title("GameSuggestion")
 st.markdown("Découvre tes prochains jeux préférés")
 
+# Pas connecté : seul l'écran de connexion s'affiche, le reste de la page n'est pas exécuté
+if st.session_state["jeton"] is None:
+    page_connexion()
+    st.stop()
+
 with st.sidebar:
     st.header("Navigation")
-    page_name = st.radio("Aller à", ["Accueil", "Catalogue"])
+    page_name = st.radio("Aller à", ["Accueil", "Catalogue", "Recommandations", "Mon compte"])
+    st.caption("Connecté : " + st.session_state["pseudo"])
+    if st.button("Se déconnecter"):
+        st.session_state["jeton"] = None
+        st.session_state["pseudo"] = None
+        st.rerun()
 
 if page_name == "Accueil":
     page_home()
-else:
+elif page_name == "Catalogue":
     page_catalogue()
+elif page_name == "Recommandations":
+    page_recommandations()
+else:
+    page_compte()
