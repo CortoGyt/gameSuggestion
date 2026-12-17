@@ -1,0 +1,29 @@
+# Règles d'alerte lues par Prometheus ; elles s'affichent sur http://localhost:9090/alerts
+groups:
+  - name: modele
+    rules:
+      - alert: ApiInjoignable
+        expr: up{job="api-gamesuggestion"} == 0
+        for: 1m
+        labels:
+          severity: critique
+        annotations:
+          summary: "L'API ne répond plus à Prometheus"
+          description: "Prometheus n'arrive plus à lire /metrics/ depuis 1 minute : vérifier qu'uvicorn tourne."
+
+      - alert: ExplicationsEnEchec
+        expr: increase(explication_echecs_total[5m]) > 0
+        labels:
+          severity: avertissement
+        annotations:
+          summary: "Le modèle d'explication ne répond plus"
+          description: "Au moins une explication a échoué (réponse 503) dans les 5 dernières minutes : vérifier qu'Ollama tourne."
+
+      - alert: ExplicationsLentes
+        expr: histogram_quantile(0.5, sum(rate(explication_duree_secondes_bucket[10m])) by (le)) > 30
+        for: 5m
+        labels:
+          severity: avertissement
+        annotations:
+          summary: "Les explications sont lentes"
+          description: "La moitié des explications prennent plus de 30 secondes depuis 5 minutes (modèle trop gros pour la carte graphique ?)."

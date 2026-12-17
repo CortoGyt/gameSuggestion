@@ -1,0 +1,15 @@
+# Prometheus lit les métriques de l'API toutes les 15 secondes
+global:
+  scrape_interval: 15s
+
+# Les règles d'alerte (voir monitoring/alertes.yml)
+rule_files:
+  - /etc/prometheus/alertes.yml
+
+scrape_configs:
+  - job_name: "api-gamesuggestion"
+    # /metrics redirige vers /metrics/ : on donne directement la bonne adresse
+    metrics_path: /metrics/
+    static_configs:
+      # L'API tourne sur la machine (uvicorn), pas dans Docker : on la joint par host.docker.internal
+      - targets: ["host.docker.internal:8000"]
