@@ -22,7 +22,7 @@ mlflow>=3.0,<4
 prometheus-client>=0.20,<1
 
 # Interface
-streamlit>=1.35,<2
+streamlit>=1.40,<2
 
 # Tests
 pytest>=8

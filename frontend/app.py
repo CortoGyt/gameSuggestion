@@ -33,6 +33,13 @@ PAS_DE_PREFERENCE = "Pas de préférence"
 JAMAIS_JOUE = "Jamais joué"
 CHOIX_NOTE = [JAMAIS_JOUE, "1", "2", "3", "4", "5"]
 
+# Les colonnes du formulaire « Noter des jeux » : (groupe renvoyé par l'API, titre affiché).
+# Les autres jeux déjà notés (groupe deja_note) s'affichent dans une fenêtre à part.
+SECTIONS_NOTES = [
+    ("fixe", "Jeux connus"),
+    ("aleatoire", "Tirés au sort (les moins notés sortent plus souvent)"),
+]
+
 
 @st.cache_data(ttl=60)
 def fetch_games(q, page):
@@ -222,49 +229,134 @@ def page_recommandations():
             st.write(reponse.json()["explanation"])
 
 
+@st.dialog("Tes autres jeux notés")
+def fenetre_autres_notes(jeux_notes, entetes):
+    # Fenêtre modale : les jeux tirés au sort que le joueur a déjà notés, avec leur propre enregistrement
+    st.caption("Modifie une note, ou remets « Jamais joué » pour la retirer.")
+    with st.form("formulaire_autres_notes"):
+        choix = {}
+        for jeu in jeux_notes:
+            choix[jeu["game_id"]] = st.selectbox(
+                jeu["game_name"],
+                CHOIX_NOTE,
+                index=CHOIX_NOTE.index(str(jeu["rating"])),
+                key="autre_" + str(jeu["game_id"]),
+            )
+        envoye = st.form_submit_button("Enregistrer")
+
+    if envoye:
+        # On n'envoie que les notes qui ont changé
+        notes = []
+        for jeu in jeux_notes:
+            valeur = choix[jeu["game_id"]]
+            if valeur == JAMAIS_JOUE:
+                notes.append({"game_id": jeu["game_id"], "rating": None})
+            elif int(valeur) != jeu["rating"]:
+                notes.append({"game_id": jeu["game_id"], "rating": int(valeur)})
+        if len(notes) == 0:
+            st.info("Aucune note modifiée.")
+            return
+        try:
+            reponse = requests.post(
+                API_BASE_URL + "/notes",
+                json={"source": "onboarding", "notes": notes},
+                headers=entetes,
+                timeout=5,
+            )
+        except requests.RequestException:
+            st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+            return
+        if reponse.status_code == 401:
+            st.session_state["jeton"] = None
+            st.session_state["pseudo"] = None
+            st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
+            st.rerun()
+        if reponse.status_code == 201:
+            # On recharge la page : la fenêtre se ferme et les listes sont mises à jour
+            st.session_state["jeux_a_noter"] = None
+            st.rerun()
+        else:
+            st.error("Enregistrement refusé (code " + str(reponse.status_code) + ").")
+
+
 def page_noter():
     st.subheader("Noter des jeux")
     st.write(
         "Note les jeux que tu connais, de 1 (pas aimé) à 5 (adoré). Laisse « Jamais joué » pour les autres. "
-        "Tes notes serviront au modèle à son prochain entraînement."
+        "Tes recommandations en tiennent compte dès l'enregistrement."
     )
 
     entetes = {"Authorization": "Bearer " + st.session_state["jeton"]}
 
-    try:
-        reponse = requests.get(API_BASE_URL + "/onboarding/jeux", headers=entetes, timeout=5)
-    except requests.RequestException:
-        st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
-        return
-    if reponse.status_code == 401:
-        st.session_state["jeton"] = None
-        st.session_state["pseudo"] = None
-        st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
-        st.rerun()
-    if reponse.status_code != 200:
-        st.error("Impossible de charger les jeux à noter (code " + str(reponse.status_code) + ").")
-        return
-    jeux = reponse.json()
+    # Le tirage est gardé en mémoire de session (sinon il changerait à chaque clic),
+    # et refait si un autre joueur se connecte dans le même navigateur
+    if (
+        st.session_state.get("jeux_a_noter") is None
+        or st.session_state.get("jeux_a_noter_pour") != st.session_state["pseudo"]
+    ):
+        try:
+            reponse = requests.get(API_BASE_URL + "/onboarding/jeux", headers=entetes, timeout=5)
+        except requests.RequestException:
+            st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+            return
+        if reponse.status_code == 401:
+            st.session_state["jeton"] = None
+            st.session_state["pseudo"] = None
+            st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
+            st.rerun()
+        if reponse.status_code != 200:
+            st.error("Impossible de charger les jeux à noter (code " + str(reponse.status_code) + ").")
+            return
+        st.session_state["jeux_a_noter"] = reponse.json()
+        st.session_state["jeux_a_noter_pour"] = st.session_state["pseudo"]
+    jeux = st.session_state["jeux_a_noter"]
 
-    with st.form("formulaire_notes"):
-        choix = {}
+    # Gauche : le formulaire (jeux connus | tirés au sort) ; droite : une colonne étroite avec les boutons
+    gauche, droite = st.columns([4, 1])
+
+    with droite:
+        if st.button("Proposer d'autres jeux tirés au sort"):
+            st.session_state["jeux_a_noter"] = None
+            st.rerun()
+        autres_notes = []
         for jeu in jeux:
-            # On démarre sur la note déjà enregistrée, sinon sur « Jamais joué »
-            position = 0
-            if jeu["rating"] is not None:
-                position = CHOIX_NOTE.index(str(jeu["rating"]))
-            choix[jeu["game_id"]] = st.radio(
-                jeu["game_name"],
-                CHOIX_NOTE,
-                index=position,
-                horizontal=True,
-                key="note_" + str(jeu["game_id"]),
-            )
-        envoye = st.form_submit_button("Enregistrer mes notes")
+            if jeu["groupe"] == "deja_note":
+                autres_notes.append(jeu)
+        if len(autres_notes) > 0:
+            if st.button("Tes autres jeux notés (" + str(len(autres_notes)) + ")"):
+                fenetre_autres_notes(autres_notes, entetes)
+        else:
+            st.caption("Les jeux tirés au sort que tu notes apparaîtront ici.")
+
+    with gauche:
+        with st.form("formulaire_notes"):
+            choix = {}
+            colonnes = st.columns(2)
+            for numero in range(len(SECTIONS_NOTES)):
+                groupe, titre = SECTIONS_NOTES[numero]
+                with colonnes[numero]:
+                    st.markdown("**" + titre + "**")
+                    for jeu in jeux:
+                        if jeu["groupe"] != groupe:
+                            continue
+                        # On démarre sur la note déjà enregistrée, sinon sur « Jamais joué »
+                        position = 0
+                        if jeu["rating"] is not None:
+                            position = CHOIX_NOTE.index(str(jeu["rating"]))
+                        choix[jeu["game_id"]] = st.selectbox(
+                            jeu["game_name"],
+                            CHOIX_NOTE,
+                            index=position,
+                            key="choix_" + str(jeu["game_id"]),
+                        )
+            envoye = st.form_submit_button("Enregistrer mes notes")
 
     if envoye:
         notes = []
         for jeu in jeux:
+            # Seuls les jeux affichés dans ce formulaire (les autres passent par la fenêtre à part)
+            if jeu["game_id"] not in choix:
+                continue
             valeur = choix[jeu["game_id"]]
             if valeur != JAMAIS_JOUE:
                 notes.append({"game_id": jeu["game_id"], "rating": int(valeur)})
@@ -295,6 +387,8 @@ def page_noter():
             if resultat["notes_retirees"] > 0:
                 message += ", " + str(resultat["notes_retirees"]) + " retirée(s)"
             st.success(message + ". Merci !")
+            # Au prochain affichage : les jeux tirés et notés passent dans « Tes autres jeux notés »
+            st.session_state["jeux_a_noter"] = None
         else:
             st.error("Enregistrement refusé (code " + str(reponse.status_code) + ").")
 

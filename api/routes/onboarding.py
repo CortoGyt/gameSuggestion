@@ -3,6 +3,7 @@ Les notes servent au SVD au prochain entraînement (python -m ml.svd.train).
 Route réservée à l'admin : statistiques des notes.
 """
 
+import random
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -17,16 +18,19 @@ from ml.svd.model import SvdModel
 
 router = APIRouter()
 
-# Jeux proposés à la notation, écrits par nom : les id changent à chaque reset_games, pas les noms.
+# Jeux toujours proposés, écrits par nom : les id changent à chaque reset_games, pas les noms.
 # Choisis pour couvrir bas / moyen / haut sur chaque axe et des styles variés.
-JEUX_ONBOARDING = [
+JEUX_FIXES = [
     "Super Mario World",
     "Celeste",
+    "Hollow Knight",
     "The Legend of Zelda: Ocarina of Time",
     "Dark Souls",
+    "The Witcher 3: Wild Hunt",
     "Pokémon Red",
     "Undertale",
     "Doom",
+    "Resident Evil 4",
     "Minecraft",
     "Slay the Spire",
     "Pac-Man",
@@ -34,11 +38,15 @@ JEUX_ONBOARDING = [
     "Super Smash Bros. Melee",
 ]
 
+# Nombre de jeux tirés au sort en plus des jeux fixes
+NB_JEUX_ALEATOIRES = 15
+
 
 class JeuOnboardingOut(BaseModel):
     game_id: int
     game_name: str
     rating: int | None = None  # note déjà donnée par le joueur ; None s'il ne l'a pas noté
+    groupe: Literal["fixe", "deja_note", "aleatoire"]  # place du jeu dans la page
 
 
 class UneNoteIn(BaseModel):
@@ -48,7 +56,7 @@ class UneNoteIn(BaseModel):
 
 class EnvoiNotesIn(BaseModel):
     source: Literal["onboarding", "interaction"]
-    notes: list[UneNoteIn] = Field(max_length=50)
+    notes: list[UneNoteIn] = Field(max_length=400)  # au plus un par jeu du catalogue
 
 
 class NotesOut(BaseModel):
@@ -69,16 +77,47 @@ def jeux_onboarding(
     utilisateur: dict = Depends(utilisateur_courant),
     db: Session = Depends(get_db),
 ):
-    # LEFT JOIN : on garde tous les jeux de la liste, avec la note du joueur s'il en a donné une
-    requete = text(
-        "SELECT g.id, g.game_name, ug.rating FROM Games g "
-        "LEFT JOIN Users_Games ug ON ug.game_id = g.id AND ug.user_id = :user "
-        "WHERE g.game_name IN :noms ORDER BY g.id"
-    ).bindparams(bindparam("noms", expanding=True))
-    resultat = []
-    for ligne in db.execute(requete, {"noms": JEUX_ONBOARDING, "user": utilisateur["id"]}):
-        resultat.append({"game_id": ligne.id, "game_name": ligne.game_name, "rating": ligne.rating})
-    return resultat
+    # Les notes déjà données par ce joueur : {game_id: note}
+    mes_notes = {}
+    for ligne in db.execute(
+        text("SELECT game_id, rating FROM Users_Games WHERE user_id = :user AND rating IS NOT NULL"),
+        {"user": utilisateur["id"]},
+    ):
+        mes_notes[ligne.game_id] = ligne.rating
+
+    # Tous les jeux, avec leur nombre de notes (tous joueurs confondus), rangés en 3 groupes
+    fixes = []
+    deja_notes = []
+    candidats = []
+    poids = []
+    for ligne in db.execute(
+        text(
+            "SELECT g.id, g.game_name, COUNT(ug.user_id) AS nb_notes FROM Games g "
+            "LEFT JOIN Users_Games ug ON ug.game_id = g.id "
+            "GROUP BY g.id, g.game_name ORDER BY g.id"
+        )
+    ):
+        jeu = {"game_id": ligne.id, "game_name": ligne.game_name, "rating": mes_notes.get(ligne.id)}
+        if ligne.game_name in JEUX_FIXES:
+            jeu["groupe"] = "fixe"
+            fixes.append(jeu)
+        elif ligne.id in mes_notes:
+            jeu["groupe"] = "deja_note"
+            deja_notes.append(jeu)
+        else:
+            jeu["groupe"] = "aleatoire"
+            candidats.append(jeu)
+            # Moins un jeu a de notes, plus il a de chances d'être tiré (0 note : poids 1 ; 9 notes : poids 0,1)
+            poids.append(1 / (1 + ligne.nb_notes))
+
+    # Tirage sans remise : on tire un jeu selon les poids, on le retire des candidats, on recommence
+    aleatoires = []
+    while len(aleatoires) < NB_JEUX_ALEATOIRES and len(candidats) > 0:
+        position = random.choices(range(len(candidats)), weights=poids)[0]
+        aleatoires.append(candidats.pop(position))
+        poids.pop(position)
+
+    return fixes + deja_notes + aleatoires
 
 
 @router.post("/notes", response_model=NotesOut, status_code=201)
