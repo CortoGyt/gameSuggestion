@@ -1,5 +1,6 @@
-from ingestion.ingest_igdb_texts import games_without_text
 from sqlalchemy import create_engine, text
+
+from ingestion.ingest_igdb_texts import games_without_text
 
 
 def test_jeux_sans_texte_ignore_ceux_qui_en_ont_deja():

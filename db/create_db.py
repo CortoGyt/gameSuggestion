@@ -5,8 +5,9 @@ Se connecte sans base sélectionnée (le CREATE DATABASE / USE de schema_db.sql 
 from pathlib import Path
 
 import pymysql
-from config.settings import get_settings
 from sqlalchemy.engine.url import make_url
+
+from config.settings import get_settings
 
 SCHEMA_PATH = Path(__file__).parent / "schema_db.sql"
 

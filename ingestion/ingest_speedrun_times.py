@@ -22,9 +22,10 @@ import os
 import time
 
 import requests
+from sqlalchemy import create_engine, text
+
 from config.settings import get_settings
 from ingestion.ingest_igdb import normalize, same_name
-from sqlalchemy import create_engine, text
 
 BASE_URL = "https://www.speedrun.com/api/v1"
 HEADERS = {"User-Agent": "gamesuggestion-school-project/1.0"}

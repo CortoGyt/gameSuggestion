@@ -14,8 +14,9 @@ import json
 import os
 
 import requests
-from ingestion.ingest_igdb import normalize
 from sqlalchemy import text
+
+from ingestion.ingest_igdb import normalize
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 RAW_PATH = "data/speedrun_raw.json"

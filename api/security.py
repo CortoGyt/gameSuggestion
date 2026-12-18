@@ -3,13 +3,13 @@ from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
-from config.settings import get_settings
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from api.database import get_db
-from fastapi import Depends, HTTPException
+from config.settings import get_settings
 
 ALGORITHME = "HS256"
 LONGUEUR_MAX_MOT_DE_PASSE = 72  # limite de bcrypt, en octets

@@ -1,9 +1,9 @@
-from api.database import get_db
-from api.schemas import GameListOut, GameOut
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import bindparam, text
 from sqlalchemy.orm import Session
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from api.database import get_db
+from api.schemas import GameListOut, GameOut
 
 router = APIRouter()
 

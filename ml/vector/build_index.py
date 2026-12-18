@@ -7,9 +7,9 @@ Usage (depuis la racine du projet) :
 import argparse
 import time
 
-from config.settings import get_settings
 from sqlalchemy import create_engine, text
 
+from config.settings import get_settings
 from ml.vector.chromadb_vector import ChromaStore
 
 BATCH_SIZE = 20  # nombre de textes envoyés à Chroma à la fois

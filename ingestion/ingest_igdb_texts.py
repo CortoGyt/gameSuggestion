@@ -12,9 +12,10 @@ Usage (depuis la racine du projet) :
 """
 import argparse
 
+from sqlalchemy import create_engine, text
+
 from config.settings import get_settings
 from ingestion import ingest_igdb
-from sqlalchemy import create_engine, text
 
 # Demande aussi le résumé et l'histoire à IGDB (la recherche de ingest_igdb lit ce champ)
 ingest_igdb.FIELDS = ingest_igdb.FIELDS + ",summary,storyline"

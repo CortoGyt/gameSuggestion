@@ -1,3 +1,9 @@
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
 from api.database import get_db
 from api.security import (
     LONGUEUR_MAX_MOT_DE_PASSE,
@@ -6,12 +12,6 @@ from api.security import (
     utilisateur_courant,
     verifier_mot_de_passe,
 )
-from pydantic import BaseModel, Field
-from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
-from fastapi import APIRouter, Depends, HTTPException
 
 router = APIRouter()
 
