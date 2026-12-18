@@ -11,5 +11,5 @@ scrape_configs:
     # /metrics redirige vers /metrics/ : on donne directement la bonne adresse
     metrics_path: /metrics/
     static_configs:
-      # L'API tourne sur la machine (uvicorn), pas dans Docker : on la joint par host.docker.internal
-      - targets: ["host.docker.internal:8000"]
+      # L'API tourne dans Docker Compose : on la joint par son nom de service
+      - targets: ["api:8000"]

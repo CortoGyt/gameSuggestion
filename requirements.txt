@@ -32,3 +32,4 @@ httpx2>=2.13,<3
 # Authentification
 PyJWT==2.15.1
 bcrypt==5.0.0
+tokenizers==0.23.2

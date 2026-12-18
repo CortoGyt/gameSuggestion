@@ -50,6 +50,47 @@ services:
       # accessible seulement depuis cette machine, pas depuis le réseau
       - "127.0.0.1:3000:3000"
 
+  api:
+    build: .
+    image: gamesuggestion-app
+    container_name: gamesuggestion-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Dans Docker, MySQL s'appelle « mysql » et non localhost (voir DATABASE_URL_DOCKER dans .env)
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
+      # Ollama tourne sur la machine (carte graphique), pas dans Docker
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Le modèle SVD et l'index ChromaDB restent sur la machine : on les prête au conteneur
+      - ./ml/svd/modele_svd.pkl:/app/ml/svd/modele_svd.pkl
+      - ./ml/vectorstore:/app/ml/vectorstore
+      # Le modèle d'embeddings déjà téléchargé (79 Mo), pour ne pas le retélécharger
+      - ${HOME}/.cache/chroma:/root/.cache/chroma
+    ports:
+      # accessible seulement depuis cette machine, pas depuis le réseau
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  front:
+    image: gamesuggestion-app
+    container_name: gamesuggestion-front
+    restart: unless-stopped
+    command: ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      # Le front parle à l'API par son nom de service
+      API_BASE_URL: http://api:8000/api/v1
+    ports:
+      # accessible seulement depuis cette machine, pas depuis le réseau
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - api
+
 volumes:
   mysql_data:
   prometheus_data:
