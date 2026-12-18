@@ -29,6 +29,10 @@ CRITERES = [
 ]
 PAS_DE_PREFERENCE = "Pas de préférence"
 
+# Choix possibles pour noter un jeu ; « Jamais joué » n'envoie aucune note
+JAMAIS_JOUE = "Jamais joué"
+CHOIX_NOTE = [JAMAIS_JOUE, "1", "2", "3", "4", "5"]
+
 
 @st.cache_data(ttl=60)
 def fetch_games(q, page):
@@ -165,6 +169,13 @@ def page_recommandations():
         st.info("Aucune recommandation pour l'instant : renseigne d'abord tes goûts.")
         return
 
+    # Recommandations tirées des goûts seulement : on invite à noter des jeux
+    if recommandations[0]["source"] == "preferences":
+        st.info(
+            "Ces recommandations viennent de tes goûts. Note quelques jeux dans « Noter des jeux » : "
+            "après le prochain entraînement du modèle, elles seront personnalisées."
+        )
+
     # Tableau des jeux recommandés
     lignes = []
     noms = []
@@ -209,6 +220,63 @@ def page_recommandations():
         else:
             st.markdown("**" + nom_choisi + "**")
             st.write(reponse.json()["explanation"])
+
+
+def page_noter():
+    st.subheader("Noter des jeux")
+    st.write(
+        "Note les jeux que tu connais, de 1 (pas aimé) à 5 (adoré). Laisse « Jamais joué » pour les autres. "
+        "Tes notes serviront au modèle à son prochain entraînement."
+    )
+
+    entetes = {"Authorization": "Bearer " + st.session_state["jeton"]}
+
+    try:
+        reponse = requests.get(API_BASE_URL + "/onboarding/jeux", timeout=5)
+    except requests.RequestException:
+        st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+        return
+    if reponse.status_code != 200:
+        st.error("Impossible de charger les jeux à noter (code " + str(reponse.status_code) + ").")
+        return
+    jeux = reponse.json()
+
+    with st.form("formulaire_notes"):
+        choix = {}
+        for jeu in jeux:
+            choix[jeu["game_id"]] = st.radio(
+                jeu["game_name"], CHOIX_NOTE, horizontal=True, key="note_" + str(jeu["game_id"])
+            )
+        envoye = st.form_submit_button("Enregistrer mes notes")
+
+    if envoye:
+        notes = []
+        for jeu in jeux:
+            valeur = choix[jeu["game_id"]]
+            if valeur != JAMAIS_JOUE:
+                notes.append({"game_id": jeu["game_id"], "rating": int(valeur)})
+        if len(notes) == 0:
+            st.warning("Tu n'as noté aucun jeu.")
+            return
+        try:
+            reponse = requests.post(
+                API_BASE_URL + "/notes",
+                json={"source": "onboarding", "notes": notes},
+                headers=entetes,
+                timeout=5,
+            )
+        except requests.RequestException:
+            st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
+            return
+        if reponse.status_code == 401:
+            st.session_state["jeton"] = None
+            st.session_state["pseudo"] = None
+            st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
+            st.rerun()
+        if reponse.status_code == 201:
+            st.success(str(reponse.json()["notes_enregistrees"]) + " note(s) enregistrée(s). Merci !")
+        else:
+            st.error("Enregistrement refusé (code " + str(reponse.status_code) + ").")
 
 
 def page_compte():
@@ -293,7 +361,7 @@ if st.session_state["jeton"] is None:
 
 with st.sidebar:
     st.header("Navigation")
-    page_name = st.radio("Aller à", ["Accueil", "Catalogue", "Recommandations", "Mon compte"])
+    page_name = st.radio("Aller à", ["Accueil", "Catalogue", "Recommandations", "Noter des jeux", "Mon compte"])
     st.caption("Connecté : " + st.session_state["pseudo"])
     if st.button("Se déconnecter"):
         st.session_state["jeton"] = None
@@ -306,5 +374,7 @@ elif page_name == "Catalogue":
     page_catalogue()
 elif page_name == "Recommandations":
     page_recommandations()
+elif page_name == "Noter des jeux":
+    page_noter()
 else:
     page_compte()
