@@ -5,13 +5,12 @@ os.environ.setdefault("DATABASE_URL", "sqlite://")
 os.environ.setdefault("JWT_SECRET_KEY", "cle-de-test-seulement-0123456789abcdef")
 
 import pytest
+from api.database import get_db
 from fastapi.testclient import TestClient
+from main import app
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
-
-from api.database import get_db
-from main import app
 
 # Mini base de test : seulement les tables et colonnes que l'API lit
 TABLES = [

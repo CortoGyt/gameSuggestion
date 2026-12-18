@@ -20,9 +20,8 @@ import time
 from pathlib import Path
 
 import requests
-from sqlalchemy import create_engine, text
-
 from config.settings import get_settings
+from sqlalchemy import create_engine, text
 
 SEARCH_URL = "https://store.steampowered.com/api/storesearch/"
 DETAILS_URL = "https://store.steampowered.com/api/appdetails"

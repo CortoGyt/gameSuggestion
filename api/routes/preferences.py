@@ -1,12 +1,12 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from api.database import get_db
+from api.security import utilisateur_courant
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from api.database import get_db
-from api.security import utilisateur_courant
+from fastapi import APIRouter, Depends, HTTPException
 
 router = APIRouter()
 

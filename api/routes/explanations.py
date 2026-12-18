@@ -1,11 +1,6 @@
 import time
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import text
-from sqlalchemy.orm import Session
-
 from api.database import get_db
 from api.routes.games import get_styles_by_game
 from api.routes.preferences import lire_preferences
@@ -14,6 +9,11 @@ from ml.rag import llm_client
 from ml.rag.prompt import construire_prompt
 from ml.vector.chromadb_vector import ChromaStore
 from monitoring.metriques import DUREE_EXPLICATION, EXPLICATIONS_EN_ECHEC
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from fastapi import APIRouter, Depends, HTTPException
 
 router = APIRouter()
 

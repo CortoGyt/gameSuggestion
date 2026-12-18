@@ -1,10 +1,18 @@
 import uvicorn
-from fastapi import FastAPI
+from api.routes import (
+    auth,
+    explanations,
+    games,
+    health,
+    onboarding,
+    preferences,
+    recommendations,
+)
+from config.settings import get_settings
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
 
-from api.routes import auth, explanations, games, health, onboarding, preferences, recommendations
-from config.settings import get_settings
+from fastapi import FastAPI
 
 settings = get_settings()
 

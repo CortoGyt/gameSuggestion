@@ -12,9 +12,9 @@ import math
 import random
 
 import mlflow
+from config.settings import get_settings
 from sqlalchemy import create_engine, text
 
-from config.settings import get_settings
 from ml.svd.model import SvdModel
 
 SEED = 42

@@ -1,6 +1,5 @@
 """Client minimal pour Ollama (modèle local). Un seul appel : generer(prompt)."""
 import requests
-
 from config.settings import get_settings
 
 DELAI_MAX_SECONDES = 120  # le premier appel charge le modèle en mémoire

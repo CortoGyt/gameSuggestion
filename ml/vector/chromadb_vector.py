@@ -10,7 +10,6 @@ les requêtes doivent donc être en anglais.
 """
 import chromadb
 from chromadb.config import Settings as ChromaSettings
-
 from config.settings import get_settings
 
 MAX_CHUNK_CHARS = 800

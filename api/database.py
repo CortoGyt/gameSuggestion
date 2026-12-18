@@ -1,9 +1,8 @@
 from functools import lru_cache
 
+from config.settings import get_settings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-
-from config.settings import get_settings
 
 
 @lru_cache

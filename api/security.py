@@ -1,15 +1,15 @@
 """Mots de passe (bcrypt) et jetons JWT. Aucune route ici : seulement les outils de sécurité."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException
+from config.settings import get_settings
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from api.database import get_db
-from config.settings import get_settings
+from fastapi import Depends, HTTPException
 
 ALGORITHME = "HS256"
 LONGUEUR_MAX_MOT_DE_PASSE = 72  # limite de bcrypt, en octets
@@ -32,7 +32,7 @@ def verifier_mot_de_passe(mot_de_passe, hash_enregistre):
 
 def creer_jeton(user_id):
     settings = get_settings()
-    expiration = datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+    expiration = datetime.now(UTC) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     contenu = {"sub": str(user_id), "exp": expiration}
     return jwt.encode(contenu, settings.JWT_SECRET_KEY, algorithm=ALGORITHME)
 

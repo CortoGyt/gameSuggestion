@@ -23,7 +23,6 @@ import json
 import os
 
 from config.settings import get_settings
-
 from ingestion.ingest_igdb import normalize
 from ingestion.label_games_local import LEVELS
 

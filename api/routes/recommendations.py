@@ -1,16 +1,16 @@
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-from sqlalchemy import bindparam, text
-from sqlalchemy.orm import Session
-
 from api.database import get_db
 from api.security import utilisateur_courant
 from config.settings import get_settings
 from ml.cold_start import classer_jeux
 from ml.svd.model import SvdModel
 from monitoring.metriques import RECOMMANDATIONS_PAR_SOURCE
+from pydantic import BaseModel
+from sqlalchemy import bindparam, text
+from sqlalchemy.orm import Session
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 router = APIRouter()
 

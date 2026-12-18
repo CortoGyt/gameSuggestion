@@ -14,9 +14,8 @@ Usage (depuis la racine du projet) :
 """
 import random
 
-from sqlalchemy import create_engine, text
-
 from config.settings import get_settings
+from sqlalchemy import create_engine, text
 
 SEED = 42
 NB_NOTES_PAR_UTILISATEUR = 100

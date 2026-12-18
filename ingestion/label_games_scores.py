@@ -23,8 +23,6 @@ import time
 
 import requests
 from config.settings import get_settings
-from sqlalchemy import create_engine, text
-
 from ingestion.evaluate_labelling import (
     KEYS,
     REFERENCE_PATH,
@@ -43,6 +41,7 @@ from ingestion.label_games_local import (
     load_categories,
     save_labels,
 )
+from sqlalchemy import create_engine, text
 
 DEFAULT_MODEL = "mistral-small:24b"
 SCORES_PATH = "data/scores_raw.json"

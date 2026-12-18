@@ -6,15 +6,15 @@ Route réservée à l'admin : statistiques des notes.
 import random
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
-from sqlalchemy import bindparam, text
-from sqlalchemy.orm import Session
-
 from api.database import get_db
 from api.routes.recommendations import charger_modele
 from api.security import utilisateur_courant
 from ml.svd.model import SvdModel
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from fastapi import APIRouter, Depends, HTTPException
 
 router = APIRouter()
 

@@ -1,5 +1,5 @@
-name: CI
-
+name: CICD
+#ci
 on:
   push:
     branches: ["**"]
@@ -22,9 +22,16 @@ jobs:
       - name: Installation des dépendances
         run: pip install -r requirements.txt
 
+      # Version figée : une nouvelle version de ruff peut ajouter des règles et casser la CI sans prévenir
+      - name: Vérification du code (ruff)
+        run: |
+          pip install ruff==0.17.8
+          ruff check .
+
       - name: Tests avec couverture
         run: pytest --cov=api --cov=config --cov=ml --cov-report=term-missing
 
+  #cd
   # Livraison continue : l'image n'est construite et publiée que si le job « tests » a réussi
   image:
     needs: tests
