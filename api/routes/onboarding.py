@@ -36,6 +36,7 @@ JEUX_ONBOARDING = [
 class JeuOnboardingOut(BaseModel):
     game_id: int
     game_name: str
+    rating: int | None = None  # note déjà donnée par le joueur ; None s'il ne l'a pas noté
 
 
 class UneNoteIn(BaseModel):
@@ -61,13 +62,19 @@ class StatsOut(BaseModel):
 
 
 @router.get("/onboarding/jeux", response_model=list[JeuOnboardingOut])
-def jeux_onboarding(db: Session = Depends(get_db)):
+def jeux_onboarding(
+    utilisateur: dict = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+):
+    # LEFT JOIN : on garde tous les jeux de la liste, avec la note du joueur s'il en a donné une
     requete = text(
-        "SELECT id, game_name FROM Games WHERE game_name IN :noms ORDER BY id"
+        "SELECT g.id, g.game_name, ug.rating FROM Games g "
+        "LEFT JOIN Users_Games ug ON ug.game_id = g.id AND ug.user_id = :user "
+        "WHERE g.game_name IN :noms ORDER BY g.id"
     ).bindparams(bindparam("noms", expanding=True))
     resultat = []
-    for ligne in db.execute(requete, {"noms": JEUX_ONBOARDING}):
-        resultat.append({"game_id": ligne.id, "game_name": ligne.game_name})
+    for ligne in db.execute(requete, {"noms": JEUX_ONBOARDING, "user": utilisateur["id"]}):
+        resultat.append({"game_id": ligne.id, "game_name": ligne.game_name, "rating": ligne.rating})
     return resultat
 
 

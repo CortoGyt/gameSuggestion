@@ -232,10 +232,15 @@ def page_noter():
     entetes = {"Authorization": "Bearer " + st.session_state["jeton"]}
 
     try:
-        reponse = requests.get(API_BASE_URL + "/onboarding/jeux", timeout=5)
+        reponse = requests.get(API_BASE_URL + "/onboarding/jeux", headers=entetes, timeout=5)
     except requests.RequestException:
         st.error("L'API est injoignable. Vérifie qu'elle tourne (uvicorn main:app).")
         return
+    if reponse.status_code == 401:
+        st.session_state["jeton"] = None
+        st.session_state["pseudo"] = None
+        st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
+        st.rerun()
     if reponse.status_code != 200:
         st.error("Impossible de charger les jeux à noter (code " + str(reponse.status_code) + ").")
         return
@@ -244,8 +249,16 @@ def page_noter():
     with st.form("formulaire_notes"):
         choix = {}
         for jeu in jeux:
+            # On démarre sur la note déjà enregistrée, sinon sur « Jamais joué »
+            position = 0
+            if jeu["rating"] is not None:
+                position = CHOIX_NOTE.index(str(jeu["rating"]))
             choix[jeu["game_id"]] = st.radio(
-                jeu["game_name"], CHOIX_NOTE, horizontal=True, key="note_" + str(jeu["game_id"])
+                jeu["game_name"],
+                CHOIX_NOTE,
+                index=position,
+                horizontal=True,
+                key="note_" + str(jeu["game_id"]),
             )
         envoye = st.form_submit_button("Enregistrer mes notes")
 
