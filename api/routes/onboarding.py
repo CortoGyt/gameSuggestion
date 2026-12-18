@@ -11,7 +11,9 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.orm import Session
 
 from api.database import get_db
+from api.routes.recommendations import charger_modele
 from api.security import utilisateur_courant
+from ml.svd.model import SvdModel
 
 router = APIRouter()
 
@@ -41,7 +43,7 @@ class JeuOnboardingOut(BaseModel):
 
 class UneNoteIn(BaseModel):
     game_id: int
-    rating: int = Field(ge=1, le=5)
+    rating: int | None = Field(default=None, ge=1, le=5)  # None = « Jamais joué » : on retire la note
 
 
 class EnvoiNotesIn(BaseModel):
@@ -51,6 +53,7 @@ class EnvoiNotesIn(BaseModel):
 
 class NotesOut(BaseModel):
     notes_enregistrees: int
+    notes_retirees: int
 
 
 class StatsOut(BaseModel):
@@ -83,6 +86,7 @@ def enregistrer_notes(
     donnees: EnvoiNotesIn,
     utilisateur: dict = Depends(utilisateur_courant),
     db: Session = Depends(get_db),
+    modele: SvdModel | None = Depends(charger_modele),
 ):
     # On vérifie d'abord que tous les jeux existent, avant d'écrire quoi que ce soit
     for note in donnees.notes:
@@ -101,15 +105,35 @@ def enregistrer_notes(
         db.execute(
             text("DELETE FROM Users_Games WHERE user_id = :user AND game_id = :jeu"), parametres
         )
-        db.execute(
-            text(
-                "INSERT INTO Users_Games (user_id, game_id, rating, source) "
-                "VALUES (:user, :jeu, :note, :source)"
-            ),
-            parametres,
-        )
+        # Pas de note (« Jamais joué ») : on s'arrête à la suppression
+        if note.rating is not None:
+            db.execute(
+                text(
+                    "INSERT INTO Users_Games (user_id, game_id, rating, source) "
+                    "VALUES (:user, :jeu, :note, :source)"
+                ),
+                parametres,
+            )
     db.commit()
-    return {"notes_enregistrees": len(donnees.notes)}
+
+    # Mise à jour immédiate du joueur dans le modèle en mémoire (fold-in), sans réentraîner :
+    # ses recommandations tiennent compte de ses notes dès le prochain affichage
+    if modele is not None:
+        notes_du_joueur = []
+        for ligne in db.execute(
+            text("SELECT game_id, rating FROM Users_Games WHERE user_id = :user AND rating IS NOT NULL"),
+            {"user": utilisateur["id"]},
+        ):
+            notes_du_joueur.append((ligne.game_id, ligne.rating))
+        modele.mettre_a_jour_utilisateur(utilisateur["id"], notes_du_joueur)
+    enregistrees = 0
+    retirees = 0
+    for note in donnees.notes:
+        if note.rating is None:
+            retirees += 1
+        else:
+            enregistrees += 1
+    return {"notes_enregistrees": enregistrees, "notes_retirees": retirees}
 
 
 @router.get("/admin/stats", response_model=StatsOut)

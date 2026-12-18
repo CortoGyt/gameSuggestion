@@ -268,6 +268,9 @@ def page_noter():
             valeur = choix[jeu["game_id"]]
             if valeur != JAMAIS_JOUE:
                 notes.append({"game_id": jeu["game_id"], "rating": int(valeur)})
+            elif jeu["rating"] is not None:
+                # Noté avant, « Jamais joué » maintenant : on demande à retirer la note
+                notes.append({"game_id": jeu["game_id"], "rating": None})
         if len(notes) == 0:
             st.warning("Tu n'as noté aucun jeu.")
             return
@@ -287,7 +290,11 @@ def page_noter():
             st.session_state["message"] = "Ta session a expiré. Reconnecte-toi."
             st.rerun()
         if reponse.status_code == 201:
-            st.success(str(reponse.json()["notes_enregistrees"]) + " note(s) enregistrée(s). Merci !")
+            resultat = reponse.json()
+            message = str(resultat["notes_enregistrees"]) + " note(s) enregistrée(s)"
+            if resultat["notes_retirees"] > 0:
+                message += ", " + str(resultat["notes_retirees"]) + " retirée(s)"
+            st.success(message + ". Merci !")
         else:
             st.error("Enregistrement refusé (code " + str(reponse.status_code) + ").")
 

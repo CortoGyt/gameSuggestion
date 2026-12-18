@@ -71,21 +71,58 @@ class SvdModel:
         self.facteurs_user = u[:, :k] * s[:k]
         self.facteurs_game = vt[:k, :].T
 
-        # Fold-in : pour chaque utilisateur, on cherche les k facteurs qui expliquent le mieux
-        # SES notes (jeux notés seulement). C'est un petit calcul de moindres carrés :
+        # Fold-in : les facteurs de chaque utilisateur sont recalculés à partir de SES notes
+        notes_par_user = {}
+        for user_id, game_id, note in notes:
+            if user_id not in notes_par_user:
+                notes_par_user[user_id] = []
+            notes_par_user[user_id].append((game_id, note))
+        for user_id in notes_par_user:
+            self.mettre_a_jour_utilisateur(user_id, notes_par_user[user_id])
+        return self
+
+    def mettre_a_jour_utilisateur(self, user_id, notes_du_joueur):
+        # notes_du_joueur : liste de (game_id, note).
+        # Fold-in : on cherche les k facteurs qui expliquent le mieux SES notes (jeux notés seulement).
+        # C'est un petit calcul de moindres carrés :
         # facteurs = (Q^T Q + REGULARISATION x I)^-1 Q^T y
         # avec Q = facteurs des jeux qu'il a notés, y = ses notes moins sa moyenne.
-        for user_id, i in self.indice_user.items():
-            lignes_q = []
-            ecarts = []
-            for game_id in self.jeux_notes[user_id]:
-                j = self.indice_game[game_id]
-                lignes_q.append(self.facteurs_game[j])
-                ecarts.append(centree[i, j])
-            q = np.array(lignes_q)
-            y = np.array(ecarts)
-            self.facteurs_user[i] = np.linalg.solve(q.T @ q + REGULARISATION * np.eye(k), q.T @ y)
-        return self
+        # Sert à fit, et à l'API pour mettre à jour un joueur tout de suite, sans réentraîner le modèle.
+        if len(notes_du_joueur) == 0:
+            # Plus aucune note : le SVD ne connaît plus ses goûts (recommend renverra une liste vide)
+            if user_id in self.indice_user:
+                self.jeux_notes[user_id] = set()
+            return
+        total = 0
+        jeux = set()
+        for game_id, note in notes_du_joueur:
+            total += note
+            jeux.add(game_id)
+        moyenne = total / len(notes_du_joueur)
+
+        # Seuls les jeux connus du modèle ont des facteurs ; les autres attendront le prochain entraînement
+        lignes_q = []
+        ecarts = []
+        for game_id, note in notes_du_joueur:
+            if game_id in self.indice_game:
+                lignes_q.append(self.facteurs_game[self.indice_game[game_id]])
+                ecarts.append(note - moyenne)
+        if len(lignes_q) == 0:
+            return
+
+        q = np.array(lignes_q)
+        y = np.array(ecarts)
+        k = self.facteurs_game.shape[1]
+        facteurs = np.linalg.solve(q.T @ q + REGULARISATION * np.eye(k), q.T @ y)
+
+        if user_id in self.indice_user:
+            self.facteurs_user[self.indice_user[user_id]] = facteurs
+        else:
+            # Nouveau joueur : on ajoute une ligne à la table des facteurs
+            self.indice_user[user_id] = len(self.indice_user)
+            self.facteurs_user = np.vstack([self.facteurs_user, facteurs])
+        self.moyenne_user[user_id] = moyenne
+        self.jeux_notes[user_id] = jeux
 
     def predict(self, user_id, game_id):
         if user_id not in self.indice_user:
@@ -104,7 +141,8 @@ class SvdModel:
 
     def recommend(self, user_id, n=10):
         # Les n jeux non notés avec la meilleure note prédite. Utilisateur inconnu : liste vide.
-        if user_id not in self.indice_user:
+        # Utilisateur inconnu, ou qui n'a plus aucune note : liste vide (l'API passe alors sur ses goûts)
+        if user_id not in self.indice_user or len(self.jeux_notes[user_id]) == 0:
             return []
         resultats = []
         for game_id in self.indice_game:
