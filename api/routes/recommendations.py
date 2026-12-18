@@ -78,7 +78,7 @@ def recommandations_depuis_svd(modele, db, user_id, n):
     if len(couples) == 0:
         return []
     ids = []
-    for game_id, note in couples:
+    for game_id, _note in couples:
         ids.append(game_id)
     requete = text("SELECT id, game_name FROM Games WHERE id IN :ids").bindparams(
         bindparam("ids", expanding=True)

@@ -187,7 +187,6 @@ def main() -> None:
     try:
         games = {}  # nom -> (id, secondes)
         scores = {}
-        seconds_total = 0.0
 
         if args.from_file:
             with open(SCORES_PATH, encoding="utf-8") as f:

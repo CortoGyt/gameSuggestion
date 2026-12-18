@@ -459,7 +459,7 @@ def page_compte():
 
     if envoye:
         donnees = {"styles": styles_choisis}
-        for libelle, champ, valeurs in CRITERES:
+        for _libelle, champ, _valeurs in CRITERES:
             if choix[champ] == PAS_DE_PREFERENCE:
                 donnees[champ] = None
             else:

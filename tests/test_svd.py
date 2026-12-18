@@ -20,7 +20,7 @@ def test_on_ne_recommande_pas_un_jeu_deja_note():
     modele = SvdModel(nb_facteurs=2).fit(NOTES)
     recommandes = modele.recommend(1, n=10)
     ids = []
-    for game_id, note in recommandes:
+    for game_id, _note in recommandes:
         ids.append(game_id)
     assert ids == [4]
 

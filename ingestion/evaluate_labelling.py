@@ -31,7 +31,7 @@ EXPERIMENT = "labelling"
 KEYS = ["difficulty", "execution", "randomness", "glitchness"]
 
 
-def scale_for(key: str) -> list:
+def scale_for(key: str) -> list:  # noqa: ARG001 (paramètre gardé pour les appels existants)
     # Les 4 critères utilisent la même échelle à 3 niveaux
     return LEVELS
 
