@@ -29,6 +29,10 @@ CRITERES = [
 ]
 PAS_DE_PREFERENCE = "Pas de préférence"
 
+# Textes d'aide des listes de choix (par défaut Streamlit écrit « Choose an option » en anglais)
+TEXTE_AIDE_CHOIX = "Choisis une option"
+TEXTE_AIDE_STYLES = "Choisis un ou plusieurs styles"
+
 # Choix possibles pour noter un jeu ; « Jamais joué » n'envoie aucune note
 JAMAIS_JOUE = "Jamais joué"
 CHOIX_NOTE = [JAMAIS_JOUE, "1", "2", "3", "4", "5"]
@@ -202,7 +206,9 @@ def page_recommandations():
     st.dataframe(lignes, hide_index=True)
 
     # Explication d'un jeu choisi
-    nom_choisi = st.selectbox("Choisis un jeu pour savoir pourquoi il t'est recommandé", noms)
+    nom_choisi = st.selectbox(
+        "Choisis un jeu pour savoir pourquoi il t'est recommandé", noms, placeholder=TEXTE_AIDE_CHOIX
+    )
     if st.button("Pourquoi ce jeu ?"):
         id_choisi = None
         for reco in recommandations:
@@ -241,6 +247,7 @@ def fenetre_autres_notes(jeux_notes, entetes):
                 CHOIX_NOTE,
                 index=CHOIX_NOTE.index(str(jeu["rating"])),
                 key="autre_" + str(jeu["game_id"]),
+                placeholder=TEXTE_AIDE_CHOIX,
             )
         envoye = st.form_submit_button("Enregistrer")
 
@@ -348,6 +355,7 @@ def page_noter():
                             CHOIX_NOTE,
                             index=position,
                             key="choix_" + str(jeu["game_id"]),
+                            placeholder=TEXTE_AIDE_CHOIX,
                         )
             envoye = st.form_submit_button("Enregistrer mes notes")
 
@@ -431,7 +439,9 @@ def page_compte():
             styles_actuels.append(style)
 
     with st.form("formulaire_preferences"):
-        styles_choisis = st.multiselect("Styles que tu aimes", tous_les_styles, default=styles_actuels)
+        styles_choisis = st.multiselect(
+            "Styles que tu aimes", tous_les_styles, default=styles_actuels, placeholder=TEXTE_AIDE_STYLES
+        )
 
         # Une liste de choix par critère ; la première option veut dire « pas de préférence »
         choix = {}
@@ -443,7 +453,7 @@ def page_compte():
             valeur_actuelle = preferences.get(champ)
             if valeur_actuelle in valeurs:
                 position = valeurs.index(valeur_actuelle) + 1
-            choix[champ] = st.selectbox(libelle, options, index=position)
+            choix[champ] = st.selectbox(libelle, options, index=position, placeholder=TEXTE_AIDE_CHOIX)
 
         envoye = st.form_submit_button("Enregistrer mes préférences")
 

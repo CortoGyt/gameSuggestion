@@ -1,0 +1,9 @@
+# Configuration de Streamlit (lue au démarrage, depuis le dossier où on lance streamlit run)
+
+[client]
+# Masque le bouton « Deploy » et le menu développeur : moins d'éléments en anglais pour les lecteurs d'écran
+toolbarMode = "viewer"
+
+[browser]
+# Streamlit n'envoie pas de statistiques d'usage (RGPD : aucune donnée ne sort de l'application)
+gatherUsageStats = false
