@@ -5,11 +5,16 @@ Principe :
 2. On retire à chaque note la moyenne de son utilisateur (certains notent plus généreusement).
 3. Les notes manquantes valent 0 (= "dans la moyenne de l'utilisateur").
 4. La SVD résume la table en quelques "facteurs" (des goûts cachés). On n'en garde que k.
-5. Note prédite = moyenne de l'utilisateur + (ses facteurs x les facteurs du jeu), bornée de 1 à 5.
+5. Fold-in : on recalcule les facteurs de chaque utilisateur à partir de SES jeux notés seulement.
+   Sans ça, les jeux non notés (des 0) écrasent les goûts de ceux qui ont peu noté.
+6. Note prédite = moyenne de l'utilisateur + (ses facteurs x les facteurs du jeu), bornée de 1 à 5.
 """
 import pickle
 
 import numpy as np
+
+# Frein du fold-in : évite des facteurs extrêmes pour un utilisateur qui a très peu noté
+REGULARISATION = 0.1
 
 
 class SvdModel:
@@ -65,6 +70,21 @@ class SvdModel:
         k = min(self.nb_facteurs, len(s))
         self.facteurs_user = u[:, :k] * s[:k]
         self.facteurs_game = vt[:k, :].T
+
+        # Fold-in : pour chaque utilisateur, on cherche les k facteurs qui expliquent le mieux
+        # SES notes (jeux notés seulement). C'est un petit calcul de moindres carrés :
+        # facteurs = (Q^T Q + REGULARISATION x I)^-1 Q^T y
+        # avec Q = facteurs des jeux qu'il a notés, y = ses notes moins sa moyenne.
+        for user_id, i in self.indice_user.items():
+            lignes_q = []
+            ecarts = []
+            for game_id in self.jeux_notes[user_id]:
+                j = self.indice_game[game_id]
+                lignes_q.append(self.facteurs_game[j])
+                ecarts.append(centree[i, j])
+            q = np.array(lignes_q)
+            y = np.array(ecarts)
+            self.facteurs_user[i] = np.linalg.solve(q.T @ q + REGULARISATION * np.eye(k), q.T @ y)
         return self
 
     def predict(self, user_id, game_id):
