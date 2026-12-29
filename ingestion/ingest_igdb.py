@@ -30,8 +30,9 @@ import time
 import unicodedata
 
 import requests
-from config.settings import get_settings
 from sqlalchemy import create_engine, text
+
+from config.settings import get_settings
 
 try:
     from dotenv import load_dotenv

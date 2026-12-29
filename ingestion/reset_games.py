@@ -10,8 +10,9 @@ Usage (from the project root):
 """
 import argparse
 
-from config.settings import get_settings
 from sqlalchemy import create_engine, text
+
+from config.settings import get_settings
 
 COUNTED_TABLES = ["Games", "Styles", "Style_Games", "Textes", "Users_Games", "Preferences_Styles"]
 RESET_ID_TABLES = ["Games", "Styles", "Textes"]

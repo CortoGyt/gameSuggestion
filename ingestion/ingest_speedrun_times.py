@@ -22,9 +22,9 @@ import os
 import time
 
 import requests
-from config.settings import get_settings
 from sqlalchemy import create_engine, text
 
+from config.settings import get_settings
 from ingestion.ingest_igdb import normalize, same_name
 
 BASE_URL = "https://www.speedrun.com/api/v1"

@@ -1,5 +1,5 @@
 """Mots de passe (bcrypt) et jetons JWT. Aucune route ici : seulement les outils de sécurité."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -32,7 +32,7 @@ def verifier_mot_de_passe(mot_de_passe, hash_enregistre):
 
 def creer_jeton(user_id):
     settings = get_settings()
-    expiration = datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+    expiration = datetime.now(UTC) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     contenu = {"sub": str(user_id), "exp": expiration}
     return jwt.encode(contenu, settings.JWT_SECRET_KEY, algorithm=ALGORITHME)
 

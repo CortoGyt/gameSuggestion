@@ -1,0 +1,23 @@
+# Ce qui n'entre pas dans l'image Docker
+.git
+.github
+.gsenv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.coverage
+htmlcov
+tests
+
+# Secrets : passés au conteneur par docker-compose (env_file), jamais copiés dans l'image
+.env
+
+# Données et artefacts : trop gros ou propres à chaque machine ; montés en volume si besoin
+data
+mlruns
+mlartifacts
+mlflow.db
+ml/vectorstore
+ml/svd/*.pkl
+monitoring/grafana

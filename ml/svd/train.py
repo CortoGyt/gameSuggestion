@@ -85,12 +85,29 @@ def main():
             meilleur_rmse = erreur
             meilleur_k = k
 
+    # Porte de validation : le modèle n'est livré que s'il fait mieux que la base.
+    # En cas de refus, rien n'est sauvegardé : l'ancien modèle reste celui de l'API.
+    if meilleur_rmse >= base:
+        with mlflow.start_run(run_name="refus_k" + str(meilleur_k)):
+            mlflow.set_tag("deploye", "non")
+            mlflow.log_param("nb_facteurs", meilleur_k)
+            mlflow.log_param("nb_notes", len(notes))
+            mlflow.log_metric("rmse_test_du_meilleur_essai", meilleur_rmse)
+            mlflow.log_metric("rmse_base_moyenne_user", base)
+        raise SystemExit(
+            "Modèle refusé : RMSE " + str(round(meilleur_rmse, 3))
+            + " pas meilleur que la base " + str(round(base, 3))
+            + ". L'ancien modèle reste en place."
+        )
+
     with mlflow.start_run(run_name="modele_final_k" + str(meilleur_k)):
         final = SvdModel(nb_facteurs=meilleur_k).fit(notes)
         final.save(CHEMIN_MODELE)
+        mlflow.set_tag("deploye", "oui")
         mlflow.log_param("nb_facteurs", meilleur_k)
         mlflow.log_param("nb_notes", len(notes))
         mlflow.log_metric("rmse_test_du_meilleur_essai", meilleur_rmse)
+        mlflow.log_metric("rmse_base_moyenne_user", base)
         mlflow.log_artifact(CHEMIN_MODELE)
     print("Meilleur k :", meilleur_k, "- modèle sauvegardé dans", CHEMIN_MODELE)
 

@@ -1,0 +1,77 @@
+name: CD
+
+# Livraison continue : lancée uniquement quand on pousse un tag de version (v1.0.0, v0.1.0-test...).
+# Ordre garanti : CI (ruff + tests) -> image Docker -> release GitHub.
+# Un tag avec un tiret (v0.1.0-test) donne une pré-release, sans toucher à l'étiquette latest.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # On relance la CI sur le code du tag : rien n'est livré si ruff ou les tests échouent
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v6
+
+      - name: Nom de l'image (ghcr.io exige des minuscules)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      # v1.0.0 -> 1.0.0 et latest ; v0.1.0-test -> 0.1.0-test seulement
+      - name: Étiquettes de l'image
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            echo "ETIQUETTES=$IMAGE:$VERSION" >> "$GITHUB_ENV"
+          else
+            echo "ETIQUETTES=$IMAGE:$VERSION,$IMAGE:latest" >> "$GITHUB_ENV"
+          fi
+
+      - name: Préparation de Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Connexion au registre ghcr.io (jeton automatique de GitHub, aucun secret à créer)
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construction et publication de l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.ETIQUETTES }}
+          # Cache GitHub : les dépendances ne sont réinstallées que si requirements.txt change
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # gh est déjà installé sur les machines GitHub ; --generate-notes rédige les notes à partir des commits
+      - name: Création de la release GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --prerelease --notes "Image Docker : $IMAGE"
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --notes "Image Docker : $IMAGE"
+          fi

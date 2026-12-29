@@ -1,0 +1,8 @@
+# Grafana charge au démarrage les tableaux .json de ce dossier
+apiVersion: 1
+providers:
+  - name: GameSuggestion
+    folder: GameSuggestion
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards

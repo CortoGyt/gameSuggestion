@@ -1,4 +1,4 @@
-from ingestion.generate_synthetic_users import affinite, note_depuis_affinite
+from ingestion.generate_synthetic_users import affinite
 
 FAN_DE_PLATFORM = {"styles": ["Platform"], "difficulte": "haut", "hasard": "bas"}
 

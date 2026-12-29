@@ -23,7 +23,6 @@ import json
 import os
 
 from config.settings import get_settings
-
 from ingestion.ingest_igdb import normalize
 from ingestion.label_games_local import LEVELS
 
@@ -32,7 +31,7 @@ EXPERIMENT = "labelling"
 KEYS = ["difficulty", "execution", "randomness", "glitchness"]
 
 
-def scale_for(key: str) -> list:
+def scale_for(key: str) -> list:  # noqa: ARG001 (paramètre gardé pour les appels existants)
     # Les 4 critères utilisent la même échelle à 3 niveaux
     return LEVELS
 

@@ -1,0 +1,70 @@
+name: Modèle
+
+# Livraison continue du modèle SVD (C13).
+# Lancée à la main (bouton « Run workflow » dans l'onglet Actions) : aucun push ni pull request
+# ne peut faire tourner de code sur la machine locale.
+# Ordre garanti : CI (ruff + tests) -> ré-entraînement -> porte de validation -> déploiement.
+# L'entraînement tourne sur le portable (runner auto-hébergé) : c'est là que sont la base MySQL,
+# le serveur MLflow et les conteneurs de l'application.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Dossier du projet sur le portable : .env, environnement Python et docker-compose.yml y sont
+  PROJET: /home/corto/iadev/gameSuggestion
+  # Le modèle est écrit là où le conteneur api le lit (volume de docker-compose.yml)
+  SVD_MODEL_PATH: /home/corto/iadev/gameSuggestion/ml/svd/modele_svd.pkl
+
+jobs:
+  # Pas de ré-entraînement avec du code qui ne passe pas ruff et les tests
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  entrainement:
+    needs: ci
+    runs-on: [self-hosted, gamesuggestion]
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v6
+
+      - name: Vérification que MLflow tourne
+        run: |
+          if ! curl -sf http://localhost:5000/ > /dev/null; then
+            echo "MLflow ne répond pas : lance « mlflow ui --port 5000 » dans le dossier du projet"
+            exit 1
+          fi
+
+      # Les secrets restent sur la machine : on copie le .env local, il est effacé à la fin
+      - name: Paramètres locaux (.env du projet)
+        run: cp "$PROJET/.env" .env
+
+      - name: Sauvegarde du modèle actuel (retour arrière possible)
+        run: cp "$SVD_MODEL_PATH" "$PROJET/ml/svd/modele_svd_precedent.pkl"
+
+      # Le script refuse de sauvegarder (et le job échoue) si le SVD ne bat pas la base
+      - name: Ré-entraînement et porte de validation
+        run: '"$PROJET/.gsenv/bin/python" -m ml.svd.train'
+
+      # Le conteneur est recréé pour relire le fichier du modèle monté en volume
+      - name: Déploiement (l'API recharge le nouveau modèle)
+        run: |
+          cd "$PROJET"
+          docker compose up -d --force-recreate api
+
+      - name: Vérification de l'API après déploiement
+        run: |
+          for essai in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if curl -sf http://localhost:8000/api/v1/health; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "L'API ne répond pas une minute après le déploiement"
+          exit 1
+
+      - name: Effacement du .env copié
+        if: always()
+        run: rm -f .env

@@ -22,9 +22,9 @@ import os
 import time
 
 import requests
-from config.settings import get_settings
 from sqlalchemy import create_engine, text
 
+from config.settings import get_settings
 from ingestion.evaluate_labelling import (
     KEYS,
     REFERENCE_PATH,
@@ -188,7 +188,6 @@ def main() -> None:
     try:
         games = {}  # nom -> (id, secondes)
         scores = {}
-        seconds_total = 0.0
 
         if args.from_file:
             with open(SCORES_PATH, encoding="utf-8") as f:

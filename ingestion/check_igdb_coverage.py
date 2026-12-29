@@ -7,8 +7,9 @@ Usage (from the project root):
 """
 import argparse
 
-from config.settings import get_settings
 from sqlalchemy import create_engine, text
+
+from config.settings import get_settings
 
 STATS_SQL = (
     "SELECT COUNT(*), "

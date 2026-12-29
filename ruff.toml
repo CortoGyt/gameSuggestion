@@ -1,0 +1,22 @@
+# Configuration de ruff pour le projet.
+# Elle est dans le dépôt pour que la CI et toutes les machines appliquent exactement les mêmes règles
+# (sans ce fichier, ruff allait chercher une config dans un dossier parent, absente sur GitHub).
+target-version = "py312"
+
+[lint]
+select = [
+    "E",       # erreurs de style pycodestyle
+    "W",       # avertissements pycodestyle
+    "F",       # pyflakes : imports et variables inutilisés, noms non définis
+    "I",       # tri des imports
+    "B",       # flake8-bugbear : pièges courants
+    "C4",      # flake8-comprehensions
+    "UP",      # pyupgrade : syntaxe Python moderne
+    "ARG001",  # paramètres de fonction inutilisés
+]
+ignore = [
+    "E501",  # longueur de ligne : pas imposée
+    "B008",  # appels dans les valeurs par défaut : c'est l'écriture normale des Depends() de FastAPI
+    "W191",  # indentation par tabulations
+    "B904",  # raise HTTPException sans « from e » dans un except
+]
