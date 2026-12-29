@@ -25,7 +25,7 @@ jobs:
 
   entrainement:
     needs: ci
-    runs-on: [self-hosted, gamesuggestion]
+    runs-on: self-hosted
     steps:
       - name: Récupération du code
         uses: actions/checkout@v6
